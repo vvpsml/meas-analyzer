@@ -13,6 +13,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Summarize repeated measurements from a CSV log.")
     parser.add_argument("csv", help="measurement log (one column per channel)")
     parser.add_argument("--time-column", default="timestamp_s", help="name of the time column")
+    parser.add_argument("--report", metavar="HTML", help="write an HTML report with plots")
     parser.add_argument("--outliers", choices=sorted(METHODS), help="also show statistics without outliers")
     args = parser.parse_args(argv)
 
@@ -36,6 +37,12 @@ def main(argv: list[str] | None = None) -> int:
     if df.index.name == args.time_column:
         print("\nDrift (linear fit against time)")
         print(format_drift([linear_drift(str(c), df[c]) for c in df.columns]))
+
+    if args.report:
+        from .report import write_report  # matplotlib is slow to import, load only when needed
+
+        out = write_report(df, args.csv, args.report, args.outliers)
+        print(f"\nreport written to {out}")
     return 0
 
 
