@@ -4,6 +4,7 @@ import argparse
 import sys
 
 from .io import load_measurements
+from .outliers import METHODS, outlier_mask
 from .stats import format_table, summarize
 
 
@@ -11,6 +12,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Summarize repeated measurements from a CSV log.")
     parser.add_argument("csv", help="measurement log (one column per channel)")
     parser.add_argument("--time-column", default="timestamp_s", help="name of the time column")
+    parser.add_argument("--outliers", choices=sorted(METHODS), help="also show statistics without outliers")
     args = parser.parse_args(argv)
 
     try:
@@ -20,6 +22,15 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     print(format_table(summarize(df)))
+
+    if args.outliers:
+        masks = {col: outlier_mask(df[col], args.outliers) for col in df.columns}
+        clean = df.copy()
+        for col, mask in masks.items():
+            clean.loc[mask, col] = float("nan")
+        counts = ", ".join(f"{col}: {int(m.sum())}" for col, m in masks.items())
+        print(f"\nWithout outliers ({args.outliers}; removed {counts})")
+        print(format_table(summarize(clean)))
     return 0
 
 
