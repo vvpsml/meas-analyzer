@@ -3,6 +3,7 @@
 import argparse
 import sys
 
+from .drift import format_drift, linear_drift
 from .io import load_measurements
 from .outliers import METHODS, outlier_mask
 from .stats import format_table, summarize
@@ -31,6 +32,10 @@ def main(argv: list[str] | None = None) -> int:
         counts = ", ".join(f"{col}: {int(m.sum())}" for col, m in masks.items())
         print(f"\nWithout outliers ({args.outliers}; removed {counts})")
         print(format_table(summarize(clean)))
+
+    if df.index.name == args.time_column:
+        print("\nDrift (linear fit against time)")
+        print(format_drift([linear_drift(str(c), df[c]) for c in df.columns]))
     return 0
 
 
