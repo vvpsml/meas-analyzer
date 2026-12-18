@@ -22,7 +22,8 @@ def load_measurements(path: str | Path, time_column: str = "timestamp_s") -> pd.
     if time_column in df.columns:
         df = df.set_index(time_column)
 
-    numeric = df.select_dtypes(include="number")
+    # a trailing comma in the header gives an all-empty "Unnamed" column
+    numeric = df.select_dtypes(include="number").dropna(axis=1, how="all")
     if numeric.columns.empty:
         raise ValueError(f"{path} has no numeric channels")
     return numeric
