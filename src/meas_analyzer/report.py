@@ -45,7 +45,7 @@ def channel_figure(name: str, values: pd.Series, outliers: pd.Series | None) -> 
     ax_a.set_title("Allan deviation")
     ax_a.set_xlabel("block size (samples)")
 
-    fig.suptitle(name)
+    fig.suptitle(name, y=1.04, fontweight="bold")
     return _png(fig)
 
 
