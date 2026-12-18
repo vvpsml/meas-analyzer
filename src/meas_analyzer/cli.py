@@ -3,6 +3,8 @@
 import argparse
 import sys
 
+import pandas as pd
+
 from .drift import format_drift, linear_drift
 from .io import load_measurements
 from .outliers import METHODS, outlier_mask
@@ -23,6 +25,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {err}", file=sys.stderr)
         return 1
 
+    try:
+        return analyze(df, args)
+    except (OSError, ValueError) as err:  # e.g. too few samples, report path not writable
+        print(f"error: {err}", file=sys.stderr)
+        return 1
+
+
+def analyze(df: pd.DataFrame, args: argparse.Namespace) -> int:
     print(format_table(summarize(df)))
 
     if args.outliers:
@@ -34,7 +44,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"\nWithout outliers ({args.outliers}; removed {counts})")
         print(format_table(summarize(clean)))
 
-    if df.index.name == args.time_column:
+    if df.index.name == args.time_column and pd.api.types.is_numeric_dtype(df.index):
         print("\nDrift (linear fit against time)")
         print(format_drift([linear_drift(str(c), df[c]) for c in df.columns]))
 
