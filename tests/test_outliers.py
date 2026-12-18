@@ -37,3 +37,9 @@ def test_missing_values_are_never_outliers():
 def test_unknown_method_raises():
     with pytest.raises(ValueError):
         outlier_mask(pd.Series([1.0]), "nope")
+
+
+def test_repeated_timestamps():
+    v = pd.Series([1.0] * 8 + [None, 50.0], index=[0.0, 0.0, 1.0, 1.0, 2.0, 2.0, 3.0, 3.0, 4.0, 4.0])
+    mask = outlier_mask(v, "mad")
+    assert mask.tolist() == [False] * 9 + [True]

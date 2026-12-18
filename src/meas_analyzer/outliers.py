@@ -50,7 +50,8 @@ METHODS = {"iqr": iqr_mask, "mad": mad_mask}
 def outlier_mask(values: pd.Series, method: str) -> pd.Series:
     if method not in METHODS:
         raise ValueError(f"unknown outlier method {method!r}, use one of {sorted(METHODS)}")
-    clean = values.dropna()
+    valid = values.notna().to_numpy()
     mask = pd.Series(False, index=values.index)
-    mask[clean.index] = METHODS[method](clean)
+    # assign by position: the time index can repeat when timestamps are coarse
+    mask[valid] = METHODS[method](values[valid]).to_numpy()
     return mask
