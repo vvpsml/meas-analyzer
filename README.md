@@ -6,9 +6,14 @@ In a lab you often measure the same thing hundreds of times (a distance, a veloc
 a voltage) to know how stable a sensor or a setup is. This tool reads those logs and
 answers: how much does the value scatter, are there outliers, does it drift over time?
 
-## Status
+![tests](https://github.com/vvpsml/meas-analyzer/actions/workflows/tests.yml/badge.svg)
 
-Milestone 1 of the roadmap below: load a CSV log and print per-channel statistics.
+## Features
+
+- Per-channel statistics: mean, standard deviation (repeatability), min, max, CV
+- Outlier detection: IQR (Tukey's fences) or robust z-score (median and MAD)
+- Drift: linear trend against time and Allan deviation
+- Self-contained HTML report with time series, histogram and Allan plot
 
 ## Quick start
 
@@ -19,6 +24,7 @@ pip install -e ".[dev]"
 
 python tools/generate_sample.py data/sample_distance.csv
 meas-analyzer data/sample_distance.csv
+meas-analyzer data/sample_distance.csv --outliers mad --report reports/sample.html
 pytest
 ```
 
@@ -45,12 +51,19 @@ timestamp_s,distance_mm,velocity_mm_s
 ## Roadmap
 
 - [x] 1. Load CSV logs, per-channel statistics (mean, std, min, max, CV), CLI, tests
-- [ ] 2. Outlier detection (IQR and z-score), statistics with and without outliers
-- [ ] 3. Drift: linear trend over time, Allan deviation for long runs
-- [ ] 4. Plots (time series, histogram) and an HTML report
-- [ ] 5. Compare runs (before/after a setup change)
-- [ ] 6. GitHub Actions running the tests on every push
-- [ ] 7. Analyze gaze logs from the eye-tracking project
+- [x] 2. Outlier detection (IQR and robust z-score), statistics with and without outliers
+- [x] 3. Drift: linear trend over time, Allan deviation
+- [x] 4. Plots (time series, histogram, Allan deviation) and an HTML report
+- [x] 5. GitHub Actions running the tests on every push
+- [ ] 6. Compare runs (before/after a setup change)
+- [ ] 7. Overlapping Allan deviation with confidence intervals
+
+## Reading the Allan plot
+
+With white noise only, the curve falls as 1/sqrt(block size): averaging more
+samples gives a better estimate. In the sample data it falls until about 32
+samples and then rises again, because the simulated thermal drift starts to
+dominate. That minimum is the best averaging window for this setup.
 
 ## Notes
 
